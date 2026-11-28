@@ -1,0 +1,13 @@
+{
+  "name": "mcp-local-demo-client",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "list": "node list-tools.js",
+    "search": "node search-coffee.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "~1.24.0"
+  }
+}

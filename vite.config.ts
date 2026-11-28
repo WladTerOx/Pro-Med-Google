@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => {
             port: 3009,
             host: '0.0.0.0',
             //allowedHosts: true,
-	    allowedHosts: ['med.openaiua.cloud'],
+            allowedHosts: ['med.openaiua.fr'],
             proxy: {
                 '/api/ollama': {
                     target: env.VITE_OLLAMA_BASE_URL || 'http://192.168.50.250:11434',
@@ -29,6 +29,12 @@ export default defineConfig(({ mode }) => {
                              });
                          })
                      },
+                },
+                '/mcp': {
+                    target: env.VITE_MCP_BASE_URL || 'http://127.0.0.1:8765',
+                    changeOrigin: true,
+                    secure: false,
+                    rewrite: (path) => path.replace(/^\/mcp/, '/mcp'),
                 },
             },
         },

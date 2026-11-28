@@ -15,7 +15,7 @@
 
 const MINIMAX_BASE_URL = 'https://api.minimax.io/v1/chat/completions';
 const MINIMAX_MODELS_URL = 'https://api.minimax.io/v1/models';
-const MINIMAX_MODEL = 'MiniMax-M2.7-highspeed';
+const MINIMAX_MODEL = 'MiniMax-M3.1-Flash';
 const apiKey = import.meta.env.VITE_MINIMAX_API_KEY;
 
 /**

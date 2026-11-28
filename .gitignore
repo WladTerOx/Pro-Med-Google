@@ -11,9 +11,12 @@ node_modules
 dist
 dist-ssr
 *.local
+mcp-server/node_modules
+mcp-server/dist
 
 # Secrets / API keys
 .env
+tokens.json
 /key/
 
 # Editor directories and files

@@ -2,65 +2,65 @@
 
 ## Purpose
 
-Codifies how the production deployment at `med.openaiua.cloud` is
-gated from anonymous traffic. The deployment uses Traefik's built-in
-HTTP Basic Authentication middleware, fed by an htpasswd file living
-on the host. The contract guarantees that anonymous requests get
-HTTP 401 with a basic-auth challenge, that valid credentials receive
-HTTP 200, and that the user list is managed without rebuilding
-nginx or the React bundle.
-
+Codifies how the production deployment at `med.openaiua.fr` is gated
+from anonymous traffic. The host is **MCP-only**: the only published
+route is the MCP endpoint at `/mcp`, protected by bearer tokens stored
+host-side in `/root/med-mcp/tokens.json`. The React frontend is
+deliberately not published and therefore needs no authentication of its
+own — it stays reachable on the host at `http://localhost:8083` for
+local development. The contract guarantees that anonymous MCP requests
+get HTTP 401, that a valid token receives HTTP 200, and that the
+frontend can never be exposed by accident.
 ## Requirements
+### Requirement: MCP-only public host
 
-### Requirement: Traefik basic-auth middleware
+The public hostname `med.openaiua.fr` SHALL expose **only** the MCP
+endpoint at `/mcp`. The React frontend SHALL NOT be published through
+Traefik: the `med-proxy` container SHALL run without any
+`traefik.enable` label, and Traefik SHALL publish no router whose rule
+matches `med.openaiua.fr` other than the MCP router.
 
-The public hostname `med.openaiua.cloud` SHALL be reachable only
-when the request supplies a valid username and password from the
-host-side htpasswd file at `/root/med-auth/.htpasswd`. Anonymous or
-wrong-credential requests SHALL receive HTTP 401 with a
-`WWW-Authenticate: Basic realm="Med Proxy (auth required)"`
-challenge header. The basic-auth middleware SHALL be configured via
-Traefik Docker labels on the `med-proxy` container; the htpasswd
-file SHALL live on the host filesystem (mode 600) and SHALL NOT
-be committed to git.
+The MCP endpoint SHALL remain protected by its own bearer-token
+middleware (`mcp-server/src/auth/bearer.ts`), backed by the host-side
+token store at `/root/med-mcp/tokens.json`. Anonymous MCP requests SHALL
+receive HTTP 401. The frontend SHALL remain reachable on the host at
+`http://localhost:8083` for local development.
 
-#### Scenario: Anonymous request rejected
-- **WHEN** a browser or curl hits `https://med.openaiua.cloud/`
-  without an `Authorization` header
-- **THEN** Traefik returns HTTP 401 with the basic-auth challenge;
-  the browser shows a credentials prompt; curl exits with `401
-  Unauthorized`
+The `med` router and the `med-auth` basic-auth middleware SHALL NOT be
+emitted by `/root/med-auth/regen-med-labels.sh`; the script SHALL read
+the public hostname from a single `PUBLIC_HOST` variable so that a
+future re-publication of the frontend cannot drift to a stale domain.
 
-#### Scenario: Valid credentials accepted
-- **WHEN** the same browser supplies the correct username and
-  password from `/root/med-auth/.htpasswd`
-- **THEN** Traefik forwards the request to `med-proxy:8083` and the
-  React bundle returns HTTP 200
+#### Scenario: Host root is not published
+- **WHEN** a browser or curl hits `https://med.openaiua.fr/` without a
+  bearer token
+- **THEN** Traefik has no router matching that path and returns
+  HTTP 404; no React bundle, no `index.html`, and no basic-auth
+  challenge is disclosed
 
-#### Scenario: Wrong credentials rejected
-- **WHEN** a request supplies `Authorization: Basic` with an
-  unknown username or a wrong password
-- **THEN** Traefik returns HTTP 401 with the same challenge; the
-  correct username/password is NOT leaked in any response
+#### Scenario: MCP endpoint requires a bearer token
+- **WHEN** a client hits `https://med.openaiua.fr/mcp` without an
+  `Authorization: Bearer <token>` header
+- **THEN** the MCP bearer middleware returns HTTP 401 and the request
+  is not processed
 
-#### Scenario: User added via helper script
-- **WHEN** the operator runs
-  `/root/med-auth/add-med-user.sh <username>` and enters a password
-  at the prompt
-- **THEN** a bcrypt-hashed line is appended to
-  `/root/med-auth/.htpasswd` and `regen-med-labels.sh` recreates
-  the `med-proxy` container so Traefik's middleware picks up the
-  new credential on its next probe
+#### Scenario: MCP endpoint accepts a valid bearer token
+- **WHEN** a client hits `https://med.openaiua.fr/mcp` with a token
+  present in `/root/med-mcp/tokens.json`
+- **THEN** the MCP server processes the request and returns its normal
+  Streamable-HTTP response
 
-#### Scenario: User removed via helper script
-- **WHEN** the operator runs
-  `/root/med-auth/del-med-user.sh <username>`
-- **THEN** the matching line is removed from
-  `/root/med-auth/.htpasswd` and `regen-med-labels.sh` recreates
-  the `med-proxy` container
+#### Scenario: Frontend container is invisible to Traefik
+- **WHEN** the operator inspects the `med-proxy` container labels
+- **THEN** no label with the `traefik.` prefix is present on it
+
+#### Scenario: Script has a single source of truth for the hostname
+- **WHEN** the operator reads `/root/med-auth/regen-med-labels.sh`
+- **THEN** the public hostname appears exactly once, as the value of
+  `PUBLIC_HOST`, and it is `med.openaiua.fr`
 
 #### Scenario: Access logs do not leak credentials
-- **WHEN** a successful login completes
-- **THEN** Traefik's access log remains disabled (no `Authorization`
-  header in any log line); `med-proxy` nginx access log records
-  `GET / HTTP/1.1` without credentials
+- **WHEN** a successful MCP call completes
+- **THEN** no access log line contains an `Authorization` header value
+  or a token secret
+

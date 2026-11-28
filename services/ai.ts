@@ -58,7 +58,7 @@ const isProviderAvailable = async (provider: AIProvider): Promise<boolean> => {
         const { GoogleGenAI } = await import('@google/genai');
         const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_API_KEY });
         await ai.models.generateContent({
-          model: 'gemini-flash-latest',
+          model: 'gemini-3.8-flash',
           contents: 'Hello',
         });
         console.log('Gemini API test result: true');

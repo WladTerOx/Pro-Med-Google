@@ -375,3 +375,12 @@ forward-compatible addition.
   - [med007](./med007-2026-08-05T23-00-00Z-traefik-basic-auth-med-proxy.md) — Basic Auth на med-proxy
   - **med008 (этот)** — план MCP-over-HTTP
 
+---
+
+## 7. Post-Deployment Fixes (med008.3)
+Во время тестирования реальным агентом Hermes был выявлен ряд архитектурных недочетов и багов, которые были оперативно устранены. Полный список решений описан в [med008.3](../tasks/med008.3-2026-08-16T15-59-00Z-hermes-mcp-integration-fixes.md):
+1. **DNS-хост**: Отказались от `mcp.openaiua.cloud` в пользу существующего `med.openaiua.cloud/mcp` с `priority=100` для обхода Basic Auth.
+2. **502 Bad Gateway**: Изменен хост запуска Express с `127.0.0.1` на `0.0.0.0` для приема трафика от Traefik.
+3. **Отсутствие AI-ключей**: Сформирован `.env` файл для `mcp-server/` с ключами Mistral, Gemini, MiniMax.
+4. **NCBI 429 Too Many Requests**: Написан внутренний rate-limiter (очередь 350мс) для `pubmed.ts`, чтобы автоматически обходить лимит 3 запросов в секунду при отсутствии ключа.
+5. **Пустой поиск PubMed**: Исправлена опечатка парсинга `esearchresult.idlist` (вместо `result.idlist`) в ответе NCBI ESearch.
