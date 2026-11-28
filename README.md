@@ -114,12 +114,24 @@
    ```
 
 2. **Настройте Docker Compose:**
-   Убедитесь, что `docker-compose.yml` в `/root` включает сервис med-proxy.
+   Убедитесь, что `docker-compose.yml` в `/root` включает сервис `med-mcp`
+   (MCP-сервер). Контейнер `med-proxy` в Compose **не** описан — его
+   жизненным циклом управляет `/root/med-proxy/deploy.sh` (ему нужны
+   метки Traefik в случае будущей публикации, а Compose их не даёт).
 
-3. **Запустите с pm2:**
+3. **Задеплойте фронтенд одной командой:**
    ```bash
-   pm2 start ecosystem.config.js
-   pm2 save
+   /root/med-proxy/deploy.sh
+   ```
+   Скрипт собирает бандл, синхронизирует `dist/` в Docker-контекст,
+   пересобирает образ `root-med-proxy` и пересоздаёт контейнер `med-proxy`.
+   Контейнер намеренно создаётся **без** `traefik.*`-меток — публичный
+   хост `med.openaiua.fr` обслуживает только MCP, а фронтенд доступен
+   локально на `http://localhost:8083`.
+
+   Отдельно поднимается MCP-сервер:
+   ```bash
+   cd /root && docker compose up -d med-mcp
    ```
 
 4. **Доступ:**
