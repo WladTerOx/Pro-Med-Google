@@ -7,7 +7,7 @@ const main = async () => {
 
   if (!url || !token) {
     console.error('Error: Please set MCP_URL and MCP_TOKEN environment variables.');
-    console.error('Example: export MCP_URL="https://med.openaiua.cloud/mcp"');
+    console.error('Example: export MCP_URL="https://med.openaiua.fr/mcp"');
     console.error('         export MCP_TOKEN="your-token-here"');
     process.exit(1);
   }

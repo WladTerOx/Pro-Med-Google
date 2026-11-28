@@ -16,7 +16,7 @@ VPS — мог искать и анализировать PubMed от имени
 `search_pubmed`, `get_article_details`, `translate_query`,
 `optimize_query`, `summarize_article`, `translate_titles`.
 
-Сейчас инфраструктура есть (Traefik + домен `med.openaiua.cloud` + Basic
+Сейчас инфраструктура есть (Traefik + домен `med.openaiua.fr` + Basic
 Auth на `med-proxy`), а слоя, который отдаёт «PubMed как тулы
 агенту», — нет. Подключение нового агента требует сначала менять код
 фронтенда, что не подходит для headless-сценариев (CI, batch-анализ,
@@ -50,8 +50,8 @@ Auth на `med-proxy`), а слоя, который отдаёт «PubMed как
     `translateTitlesToRussian`. Принимает массив `pmid`-ов,
     переводит заголовки.
 - **Аутентификация — bearer token.** Traefik-роутер
-  `mcp.openaiua.cloud` заводится **отдельно** от основного
-  `med.openaiua.cloud` (Basic Auth) и принимает только
+  `med.openaiua.fr` заводится **отдельно** от основного
+  `med.openaiua.fr` (Basic Auth) и принимает только
   `Authorization: Bearer <token>`. Список токенов хранится
   на хосте в `/root/med-mcp/tokens.json` (mode 600, не в git).
   Tokens персистентные, можно ревокнуть через `revoke-mcp-token.sh`.
@@ -60,7 +60,7 @@ Auth на `med-proxy`), а слоя, который отдаёт «PubMed как
     подключается к `http://127.0.0.1:8765/mcp` без токена (loopback
     exempt), вызывает `search_pubmed` и печатает результат.
   - `remote/README.md` — инструкция запуска с другой VPS:
-    `https://mcp.openaiua.cloud/mcp` с bearer-токеном через
+    `https://med.openaiua.fr/mcp` с bearer-токеном через
     `@modelcontextprotocol/sdk/client`.
 - **`vite.config.ts`** добавляет второй proxy-route `/mcp` →
   `http://127.0.0.1:8765/mcp`, чтобы dev-режим фронтенда мог
@@ -68,7 +68,7 @@ Auth на `med-proxy`), а слоя, который отдаёт «PubMed как
 - **`ecosystem.config.cjs`** получает новый процесс `med-mcp`
   (`script: 'mcp-server/dist/index.js'`) рядом с `med-app`.
 - **`docker-compose.yml`** (в `/root`, не в репо) получает новый
-  сервис `med-mcp` + новый Traefik-роутер с `mcp.openaiua.cloud`.
+  сервис `med-mcp` + новый Traefik-роутер с `med.openaiua.fr`.
 
 **Не входит в этот change**: переиспользование фронтенд-бандла,
 gRPC/WS-транспорт, OAuth 2.1 discovery, rate-limiting на уровне
@@ -89,7 +89,7 @@ single-shot запросами).
 
 _(нет — `openspec/specs/` содержит только `ai-services`, `app-styling`,
 `deployment-auth`, и ни одна из них не меняет требования. Basic Auth
-на `med.openaiua.cloud` остаётся; новый `mcp.openaiua.cloud`
+на `med.openaiua.fr` остаётся; новый `med.openaiua.fr`
 живёт рядом, не вместо.)_
 
 ## Impact
@@ -117,15 +117,15 @@ _(нет — `openspec/specs/` содержит только `ai-services`, `app
   `express`, `cors`, `pino`, `dotenv`) — только в `mcp-server/`,
   не в корневом `package.json`.
 - **Инфраструктура**:
-  - DNS A-record `mcp.openaiua.cloud` → тот же IP, что
-    `med.openaiua.cloud`.
+  - DNS A-record `med.openaiua.fr` → тот же IP, что
+    `med.openaiua.fr`.
   - Traefik Docker labels на `med-mcp` контейнере.
   - `/root/med-mcp/tokens.json` (mode 600) +
     `/root/med-mcp/issue-mcp-token.sh` +
     `/root/med-mcp/revoke-mcp-token.sh` +
     `/root/med-mcp/list-mcp-tokens.sh`.
 - **Безопасность и breaking**: разделение роутеров
-  (`med.openaiua.cloud` остаётся за Basic Auth; новый
-  `mcp.openaiua.cloud` — только bearer) — **не ломает**
+  (`med.openaiua.fr` остаётся за Basic Auth; новый
+  `med.openaiua.fr` — только bearer) — **не ломает**
   существующих пользователей фронтенда. Анонимный доступ
   к `mcp.*` отвергается 401.

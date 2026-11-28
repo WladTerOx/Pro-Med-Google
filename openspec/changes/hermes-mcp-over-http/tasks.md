@@ -167,13 +167,13 @@
       - new service `med-mcp` from image or local build
       - `expose: ["8765"]`
       - Traefik labels (`traefik.enable=true`,
-        `traefik.http.routers.mcp.rule=Host(\`mcp.openaiua.cloud\`)`,
+        `traefik.http.routers.mcp.rule=Host(\`med.openaiua.fr\`)`,
         `traefik.http.routers.mcp.tls.certresolver=letsencrypt`,
         `traefik.http.services.mcp.loadbalancer.server.port=8765`)
       - mount `/root/med-mcp/tokens.json` read-only
       - mount `mcp-server/.env` read-only
-- [ ] 11.5 DNS: add A-record `mcp.openaiua.cloud` → same IP as
-      `med.openaiua.cloud`
+- [ ] 11.5 DNS: add A-record `med.openaiua.fr` → same IP as
+      `med.openaiua.fr`
 - [ ] 11.6 `docker compose up -d med-mcp`; check
       `docker logs root-med-mcp-1` for `listening on 127.0.0.1:8765`
 
@@ -216,10 +216,10 @@
 - [ ] 14.4 Local MCP client: `node mcp-clients/local/search-coffee.js`
       returns ≥ 1 article
 - [ ] 14.5 Bearer: `curl -H "Authorization: Bearer $TOK"
-      https://mcp.openaiua.cloud/` → 200
-- [ ] 14.6 Bearer missing: `curl https://mcp.openaiua.cloud/` → 401
+      https://med.openaiua.fr/` → 200
+- [ ] 14.6 Bearer missing: `curl https://med.openaiua.fr/` → 401
 - [ ] 14.7 Bearer wrong: `curl -H "Authorization: Bearer
-      wrong-token" https://mcp.openaiua.cloud/` → 401
+      wrong-token" https://med.openaiua.fr/` → 401
 - [ ] 14.8 Remote client from another VPS: `node example.js`
       returns the same result as local
 - [ ] 14.9 `tools/list` JSON schema validates with `ajv` (one-off
@@ -232,7 +232,7 @@
       finds nothing
 - [ ] 14.13 Frontend regression: `npm run dev` still serves the
       pubmed-ai-explorer UI, all AI features still work
-- [ ] 14.14 Production: `curl https://mcp.openaiua.cloud/health`
+- [ ] 14.14 Production: `curl https://med.openaiua.fr/health`
       returns 200 from the public probe
 
 ## 15. Documentation & follow-ups

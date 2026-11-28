@@ -41,7 +41,7 @@ as long as the static assets under `/assets/` are reachable.
   no inline `tailwind.config = …` block
 
 #### Scenario: App renders with CDN blocked
-- **WHEN** the browser has network access to `med.openaiua.cloud` but
+- **WHEN** the browser has network access to `med.openaiua.fr` but
   `cdn.tailwindcss.com` is blocked or unreachable
 - **THEN** the application still renders with all UI styles
 

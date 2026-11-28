@@ -1,7 +1,7 @@
 ## Purpose
 
 Codifies how MCP clients — both local and remote — authenticate to
-the MCP server at `mcp.openaiua.cloud`. The contract guarantees that
+the MCP server at `med.openaiua.fr`. The contract guarantees that
 every public request carries a valid bearer token, that tokens can
 be issued and revoked without rebuilding the server, and that the
 secret material never leaves the host filesystem.
@@ -10,7 +10,7 @@ secret material never leaves the host filesystem.
 
 ### Requirement: Bearer token authentication
 
-The public MCP endpoint at `https://mcp.openaiua.cloud/mcp` SHALL
+The public MCP endpoint at `https://med.openaiua.fr/mcp` SHALL
 require a header `Authorization: Bearer <token>` on every request.
 Requests without a valid bearer token SHALL receive HTTP 401 with
 the JSON-RPC error `{"code": -32001, "message": "Missing or invalid
@@ -116,18 +116,18 @@ and SHALL NOT print the raw `secret` value.
 
 ### Requirement: Traefik routing and CORS
 
-The `mcp.openaiua.cloud` hostname SHALL be routed by Traefik to the
+The `med.openaiua.fr` hostname SHALL be routed by Traefik to the
 MCP server container. The Traefik router SHALL NOT enable HTTP
-Basic Authentication (only the `med.openaiua.cloud` router does).
+Basic Authentication (only the `med.openaiua.fr` router does).
 CORS SHALL be configured to allow `POST` and `OPTIONS` from any
 origin so agents in browsers can call the MCP server during
 development; in production, server-side agents are the primary
 consumer and CORS is permissive by default.
 
 #### Scenario: DNS resolves
-- **WHEN** a client runs `dig mcp.openaiua.cloud`
+- **WHEN** a client runs `dig med.openaiua.fr`
 - **THEN** the returned A-record matches the same IP as
-  `med.openaiua.cloud`
+  `med.openaiua.fr`
 
 #### Scenario: Wrong hostname rejected
 - **WHEN** a request arrives with `Host: anything-else.example`

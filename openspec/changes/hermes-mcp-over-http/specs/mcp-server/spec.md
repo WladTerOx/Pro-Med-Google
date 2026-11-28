@@ -12,7 +12,7 @@ can drive PubMed workflows from any host that can reach the server.
 The system SHALL expose an HTTP endpoint that speaks JSON-RPC 2.0 over
 the MCP Streamable HTTP transport. The endpoint MUST be reachable from
 the local machine via `http://127.0.0.1:8765/mcp` and from the public
-internet via `https://mcp.openaiua.cloud/mcp`. A request to the root
+internet via `https://med.openaiua.fr/mcp`. A request to the root
 path SHALL return `200 OK` with a small JSON document of the form
 `{"name": "pubmed-mcp", "version": "<semver>"}` so operators can verify
 reachability with a plain `curl`.
@@ -25,12 +25,12 @@ reachability with a plain `curl`.
 
 #### Scenario: Public DNS resolves
 - **WHEN** a client on another VPS runs
-  `curl -s https://mcp.openaiua.cloud/`
+  `curl -s https://med.openaiua.fr/`
 - **THEN** the response is identical to the loopback case (Traefik
   forwards the request to the local server)
 
 #### Scenario: Foreign hostname rejected
-- **WHEN** a request hits `mcp.openaiua.cloud` with
+- **WHEN** a request hits `med.openaiua.fr` with
   `Host: attacker.example`
 - **THEN** Traefik rejects the request with HTTP 421 (misdirected
   request) before the MCP server is touched

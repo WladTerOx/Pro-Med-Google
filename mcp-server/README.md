@@ -6,7 +6,7 @@ A standalone Model Context Protocol (MCP) server over Streamable HTTP delivering
 
 - **PubMed Integration**: Search articles and fetch details via E-utilities.
 - **AI Tools**: Translate queries, optimize searches, summarize articles, and translate titles using the app's AI orchestrator.
-- **Bearer Authentication**: Secure endpoint mapped to `mcp.openaiua.cloud` with Traefik integration and host-side token management.
+- **Bearer Authentication**: Secure endpoint mapped to `med.openaiua.fr` with Traefik integration and host-side token management.
 - **Rate Limiting**: Sliding window rate limiter built-in (default 60 req/min).
 
 ## Setup & Running

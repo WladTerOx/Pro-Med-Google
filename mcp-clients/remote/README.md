@@ -20,7 +20,7 @@ This directory contains an example of how to connect to the `med-mcp` server fro
 Set the environment variables `MCP_URL` and `MCP_TOKEN`, then run the `example.js` script.
 
 ```bash
-export MCP_URL="https://med.openaiua.cloud/mcp"
+export MCP_URL="https://med.openaiua.fr/mcp"
 export MCP_TOKEN="<your-token-here>"
 
 node example.js

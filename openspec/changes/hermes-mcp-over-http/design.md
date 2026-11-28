@@ -12,7 +12,7 @@
 - `@modelcontextprotocol/sdk` объявлен как peer-зависимость
   `@google/genai`, но **сам не установлен** в `node_modules`. Фактически
   в проекте MCP не используется.
-- Прод-инфраструктура: `med.openaiua.cloud` за Traefik с Basic Auth
+- Прод-инфраструктура: `med.openaiua.fr` за Traefik с Basic Auth
   (`openspec/specs/deployment-auth/spec.md`), Ollama в WireGuard-сети
   по `192.168.50.250:11434` (сейчас хост лежит, есть
   `VITE_OLLAMA_DISABLED` toggle), фронтенд собирается в `dist/` и
@@ -28,12 +28,12 @@
 - Поднять изолированный Node.js MCP-сервер, который говорит
   Streamable HTTP и отдаёт шесть PubMed-тулов.
 - Обеспечить аутентификацию по bearer, разделить с фронтендом
-  (новый hostname `mcp.openaiua.cloud`, без Basic Auth).
+  (новый hostname `med.openaiua.fr`, без Basic Auth).
 - Переиспользовать ту же fallback-логику AI, что и фронтенд, без
   копирования prompt-ов (вынести промпты в общий `.md` или
   продублировать — см. D3).
 - Покрыть двумя демо-клиентами: loopback (`127.0.0.1:8765`) и
-  remote (с другой VPS через `https://mcp.openaiua.cloud/mcp`).
+  remote (с другой VPS через `https://med.openaiua.fr/mcp`).
 - Сохранить существующие контракты фронтенда неизменными
   (фронт продолжает работать как раньше).
 
@@ -155,16 +155,16 @@ Node-импорт их не получит без изменений. Дубли
 
 ### D8. Traefik-роутер через новый hostname
 
-**Что**: A-record `mcp.openaiua.cloud` → тот же IP, отдельный
+**Что**: A-record `med.openaiua.fr` → тот же IP, отдельный
 Traefik-router `mcp` без basic-auth, отдельный сервис
 `med-mcp` в `docker-compose.yml`.
 
-**Почему**: переиспользовать `med.openaiua.cloud` под
+**Почему**: переиспользовать `med.openaiua.fr` под
 `/mcp` при текущем Basic Auth неудобно — клиент-агент должен
 слать Basic Auth **и** bearer, что нарушает принцип "один
 аут-метод на endpoint".
 
-**Альтернативы**: использовать `med.openaiua.cloud/mcp` с
+**Альтернативы**: использовать `med.openaiua.fr/mcp` с
 двойной auth (отвергнуто — см. выше); вынести за VPN без
 публичного hostname (отвергнуто — цель change именно
 "удалённый VPS").
@@ -187,7 +187,7 @@ Traefik-router `mcp` без basic-auth, отдельный сервис
 - **R4** — Node-импорт `services/ai.ts` напрямую невозможен
   из-за `import.meta.env`. Дублирование кода — технический долг.
   → Mitigation: открыть follow-up «выделить `packages/ai-core`».
-- **R5** — `mcp.openaiua.cloud` без Basic Auth виден снаружи;
+- **R5** — `med.openaiua.fr` без Basic Auth виден снаружи;
   защита только по bearer. Если ключи утекут — сервер открыт.
   → Mitigation: `/root/med-mcp/tokens.json` (mode 600), helper
   скрипты делают `revoke-mcp-token.sh` атомарным, мониторим
@@ -220,15 +220,15 @@ Traefik-router `mcp` без basic-auth, отдельный сервис
 2. **Прокидываем Traefik**:
    - В `/root/docker-compose.yml` правим сервис `med-mcp`:
      port mapping `8765:8765`, labels
-     `traefik.http.routers.mcp.rule=Host(\`mcp.openaiua.cloud\`)`,
+     `traefik.http.routers.mcp.rule=Host(\`med.openaiua.fr\`)`,
      `traefik.http.services.mcp.loadbalancer.server.port=8765`,
      `traefik.enable=true`.
-   - DNS A-record `mcp.openaiua.cloud` → текущий IP.
+   - DNS A-record `med.openaiua.fr` → текущий IP.
    - `docker compose up -d med-mcp`.
 3. **Выдаём токен и проверяем**:
    - `/root/med-mcp/issue-mcp-token.sh hermes-vps-1`.
    - С другой VPS: `curl -H "Authorization: Bearer <token>"
-     https://mcp.openaiua.cloud/` → 200 JSON.
+     https://med.openaiua.fr/` → 200 JSON.
    - `tools/list` → 6 инструментов.
 
 **Rollback**: `docker compose stop med-mcp` отрубает MCP без

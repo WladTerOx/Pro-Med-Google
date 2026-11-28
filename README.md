@@ -123,8 +123,9 @@
    ```
 
 4. **Доступ:**
-   - Frontend: https://med.openaiua.cloud (через Traefik)
-   - Ollama: Через WireGuard на 192.168.50.250:11434
+   - MCP: https://med.openaiua.fr/mcp (Traefik, bearer-токен из `/root/med-mcp/tokens.json`)
+   - Frontend: **не опубликован** — доступен только локально на `http://localhost:8083`
+   - Ollama: Через WireGuard на 192.168.50.250:11434 (сейчас отключён флагом `VITE_OLLAMA_DISABLED`)
 
 ### Настройка WireGuard
 - Подключитесь к VPN для доступа к Ollama.
@@ -139,7 +140,10 @@
 Проект включает автономный сервер Model Context Protocol (MCP) по протоколу HTTP для внешних агентов (например, Hermes, Claude или Cursor).
 
 - Позволяет внешним агентам искать статьи в PubMed и использовать встроенные AI-инструменты приложения.
-- Развернут как отдельный сервис `med-mcp` за Traefik на домене `mcp.openaiua.cloud`.
+- Развернут как отдельный сервис `med-mcp` за Traefik на домене `med.openaiua.fr`
+  (маршрут `Host(med.openaiua.fr) && PathPrefix(/mcp)`, приоритет 100).
+- Хост `med.openaiua.fr` — **MCP-only**: единственный опубликованный маршрут — `/mcp`,
+  защищённый собственным bearer-механизмом. React-фронтенд наружу не выставлен.
 - Инструкция по запуску, конфигурации и разработке клиентов доступна в [mcp-server/README.md](mcp-server/README.md) и [mcp-clients/](mcp-clients/).
 
 ## 📖 Использование

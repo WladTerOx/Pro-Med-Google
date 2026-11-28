@@ -36,7 +36,7 @@
 
 ### Параметры подключения:
 - **Transport**: `Streamable HTTP`
-- **MCP URL**: `https://med.openaiua.cloud/mcp`
+- **MCP URL**: `https://med.openaiua.fr/mcp`
 - **Auth Header**: `Authorization: Bearer <выданный_токен>`
 
 ### Пример настройки в коде (JavaScript / Node.js)
@@ -47,7 +47,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 
-const url = "https://med.openaiua.cloud/mcp";
+const url = "https://med.openaiua.fr/mcp";
 const token = "<выданный_токен>";
 
 // 1. Настраиваем транспорт с передачей Bearer-токена
